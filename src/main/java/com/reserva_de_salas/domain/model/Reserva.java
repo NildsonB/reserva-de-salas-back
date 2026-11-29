@@ -1,10 +1,8 @@
 package com.reserva_de_salas.domain.model;
 
+import com.reserva_de_salas.domain.dto.ReservaDto;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 
-import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.UUID;
 
@@ -20,21 +18,30 @@ public class Reserva {
     Usuario usuario;
     LocalTime inicio;
     LocalTime fim;
+    @Enumerated(EnumType.STRING)
     StatusReserva status;
 
-    public Reserva(Sala sala, Usuario usuario, LocalTime inicio, LocalTime fim) {
-        this.sala = sala;
-        this.usuario = usuario;
-        this.inicio = inicio;
-        if(fim.isAfter(inicio)) {
-            this.fim = fim;
-        }else{
-            throw new IllegalArgumentException("Data final deve ser posterior a data inicial");
-        }
+    public Reserva(ReservaDto dto) {
+        this.sala = dto.sala();
+        this.usuario = dto.usuario();
+        this.inicio = dto.inicio();
+        this.fim = dto.fim();
         this.status = StatusReserva.ATIVA;
     }
 
     public Reserva() {
+    }
+
+    public void atualizar(ReservaDto dto) {
+        this.sala = dto.sala();
+        this.usuario = dto.usuario();
+        this.inicio = dto.inicio();
+        this.fim = dto.fim();
+        this.status = StatusReserva.ATIVA;
+    }
+
+    public void cancelar() {
+        this.status = StatusReserva.CANCELADA;
     }
 
     public UUID getId() {
