@@ -1,20 +1,19 @@
 package com.reserva_de_salas.domain.validations;
 
+import com.reserva_de_salas.domain.dto.ReservaDto;
 import com.reserva_de_salas.domain.exception.ValidacaoException;
-import com.reserva_de_salas.domain.model.Reserva;
+import org.springframework.stereotype.Component;
 
 import java.time.Duration;
+import java.util.UUID;
 
-public class ValidacaoPeriodoReserva {
+@Component
+public class ValidarPeriodoReserva implements ValidarReserva {
 
-    public void validar(Reserva reserva){
-        Duration tempoDeReserva = Duration.between(reserva.getInicio(), reserva.getFim());
+    public void validar(ReservaDto dto){
+        Duration tempoDeReserva = Duration.between(dto.inicio(), dto.fim());
         Duration tempoMinimo = Duration.ofHours(1);
         int comparacao = tempoDeReserva.compareTo(tempoMinimo);
-
-        if(reserva.getInicio().isAfter(reserva.getFim())){
-            throw new ValidacaoException("O horario final não pode ser anterior ao inicial.");
-        }
 
         if(comparacao < 0){
             throw new ValidacaoException("O tempo mínimo para reserva é de 1H.");
