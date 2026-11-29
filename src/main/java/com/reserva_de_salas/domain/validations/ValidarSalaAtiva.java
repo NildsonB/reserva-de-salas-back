@@ -1,12 +1,16 @@
 package com.reserva_de_salas.domain.validations;
 
+import com.reserva_de_salas.domain.dto.ReservaDto;
 import com.reserva_de_salas.domain.exception.ValidacaoException;
-import com.reserva_de_salas.domain.model.Reserva;
+import org.springframework.stereotype.Component;
 
-public class ValidarSalaAtiva {
+import java.util.UUID;
 
-    public void validarSalaAtiva(Reserva reserva){
-        if(!reserva.getSala().isAtiva()){
+@Component
+public class ValidarSalaAtiva implements ValidarReserva {
+
+    public void validar(ReservaDto dto){
+        if(!dto.sala().isAtiva()){
             throw new ValidacaoException("A sala deve estar ativa para reservar!");
         }
     }
