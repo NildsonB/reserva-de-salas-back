@@ -5,5 +5,5 @@ import jakarta.validation.constraints.NotBlank;
 
 import java.util.UUID;
 
-public record UsuarioDto(UUID id, @NotBlank String nome, @NotBlank @Email String email) {}
+public record UsuarioDto(@NotBlank String nome, @NotBlank @Email String email) {}
 
