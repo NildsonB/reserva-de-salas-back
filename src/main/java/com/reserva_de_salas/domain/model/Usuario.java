@@ -13,9 +13,9 @@ import java.util.UUID;
 public class Usuario {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    UUID id;
-    String nome;
-    String email;
+    private UUID id;
+    private String nome;
+    private String email;
 
     public Usuario(CriarUsuarioDto dto) {
         this.nome = dto.nome();
