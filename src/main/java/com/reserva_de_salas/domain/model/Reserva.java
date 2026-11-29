@@ -11,15 +11,15 @@ import java.util.UUID;
 public class Reserva {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    UUID id;
+    private UUID id;
     @ManyToOne(fetch = FetchType.LAZY)
-    Sala sala;
+    private Sala sala;
     @ManyToOne(fetch = FetchType.LAZY)
-    Usuario usuario;
-    LocalTime inicio;
-    LocalTime fim;
+    private Usuario usuario;
+    private LocalTime inicio;
+    private LocalTime fim;
     @Enumerated(EnumType.STRING)
-    StatusReserva status;
+    private StatusReserva status;
 
     public Reserva(ReservaDto dto) {
         this.sala = dto.sala();

@@ -1,6 +1,7 @@
 package com.reserva_de_salas.domain.dto;
 
-import java.util.UUID;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
-public record SalaDto(UUID id, String nome, Integer capacidade, Boolean ativa) {
+public record SalaDto(@NotBlank String nome, @NotNull Integer capacidade) {
 }

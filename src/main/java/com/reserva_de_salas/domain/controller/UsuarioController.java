@@ -1,6 +1,7 @@
 package com.reserva_de_salas.domain.controller;
 
 import com.reserva_de_salas.domain.dto.CriarUsuarioDto;
+import com.reserva_de_salas.domain.dto.ListarUsuarioDto;
 import com.reserva_de_salas.domain.dto.UsuarioDto;
 import com.reserva_de_salas.domain.exception.ValidacaoException;
 import com.reserva_de_salas.domain.service.UsuarioService;
@@ -21,12 +22,12 @@ public class UsuarioController {
     private UsuarioService usuarioService;
 
     @GetMapping
-    public ResponseEntity<List<UsuarioDto>> listarUsuarios() {
+    public ResponseEntity<List<ListarUsuarioDto>> listarUsuarios() {
         return new ResponseEntity<>(usuarioService.listarUsuarios(), HttpStatus.OK);
     }
 
     @GetMapping("/buscar")
-    public ResponseEntity<List<UsuarioDto>> listarUsuariosPorNome(@RequestParam String nome) {
+    public ResponseEntity<List<ListarUsuarioDto>> listarUsuariosPorNome(@RequestParam String nome) {
         try {
             return new ResponseEntity<>(usuarioService.buscarUsuarioPorNome(nome), HttpStatus.OK);
         } catch (ValidacaoException e) {
@@ -44,10 +45,10 @@ public class UsuarioController {
         }
     }
 
-    @PutMapping
-    public ResponseEntity<String> atualizarUsuario(@PathVariable @Valid UsuarioDto dto) {
+    @PutMapping("/{id}")
+    public ResponseEntity<String> atualizarUsuario(@PathVariable UUID id, @Valid @RequestBody UsuarioDto dto) {
         try {
-            usuarioService.atualizarUsuario(dto);
+            usuarioService.atualizarUsuario(dto, id);
             return ResponseEntity.status(HttpStatus.OK).body("Usuario atualizado com sucesso!");
         } catch (ValidacaoException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
