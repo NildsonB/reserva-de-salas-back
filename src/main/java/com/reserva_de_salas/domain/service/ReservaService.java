@@ -1,6 +1,7 @@
 package com.reserva_de_salas.domain.service;
 
 import com.reserva_de_salas.domain.dto.ListarReservasDto;
+import com.reserva_de_salas.domain.dto.ListarUsuarioDto;
 import com.reserva_de_salas.domain.dto.ReservaDto;
 import com.reserva_de_salas.domain.model.Reserva;
 import com.reserva_de_salas.domain.repository.ReservaRepository;
@@ -10,8 +11,10 @@ import com.reserva_de_salas.domain.validations.ValidarSobreposicaoAtualizarReser
 import com.reserva_de_salas.domain.validations.ValidarSobreposicaoNovaReserva;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -36,9 +39,17 @@ public class ReservaService {
 
     public List<ListarReservasDto> listarReservas() {
         List<Reserva> reservasEncontradas = reservas.findAll();
-        return reservasEncontradas.stream()
-                .map(r -> new ListarReservasDto(r.getId(), r.getSala(), r.getUsuario(), r.getInicio(), r.getFim(), r.getStatus()))
-                .toList();
+        return converteParaListaReservaDto(reservasEncontradas);
+    }
+
+    public List<ListarReservasDto> listarPorNome(String nome) {
+        List<Reserva> reservasEncontradas = reservas.encontrarPorNomeDaSala(nome);
+        return converteParaListaReservaDto(reservasEncontradas);
+    }
+
+    public List<ListarReservasDto> listarPorNomeEIntervalo(String nome, LocalTime horaInicial, LocalTime horaFinal) {
+        List<Reserva> reservasEncontradas = reservas.encontrarPornomeEIntervalo(nome, horaInicial, horaFinal);
+        return converteParaListaReservaDto(reservasEncontradas);
     }
 
     public void reservarSala(ReservaDto dto) {
@@ -66,5 +77,11 @@ public class ReservaService {
     public void fecharReserva(UUID id) {
         Reserva reserva = reservas.getReferenceById(id);
         reservas.delete(reserva);
+    }
+
+    private List<ListarReservasDto> converteParaListaReservaDto(List<Reserva> listaReservas) {
+        return listaReservas.stream()
+                .map(r -> new ListarReservasDto(r.getId(), r.getSala(), r.getUsuario(), r.getInicio(), r.getFim(), r.getStatus()))
+                .toList();
     }
 }

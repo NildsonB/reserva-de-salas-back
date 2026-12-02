@@ -11,6 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -24,6 +25,16 @@ public class ReservaController {
     @GetMapping
     public ResponseEntity<List<ListarReservasDto>> listarReservas() {
         return new ResponseEntity<>(reservas.listarReservas(), HttpStatus.OK);
+    }
+
+    @GetMapping("/buscar")
+    public ResponseEntity<List<ListarReservasDto>> listarPorNomeDaSala(@RequestParam String nome) {
+        return new ResponseEntity<>(reservas.listarPorNome(nome), HttpStatus.OK);
+    }
+
+    @GetMapping("/filtrar")
+    public ResponseEntity<List<ListarReservasDto>> listarPorNomeEIntervalo(@RequestParam String nome, @RequestParam LocalTime horaInicial, @RequestParam LocalTime horaFinal) {
+        return new ResponseEntity<>(reservas.listarPorNomeEIntervalo(nome, horaInicial, horaFinal), HttpStatus.OK);
     }
 
     @PostMapping
