@@ -1,18 +1,19 @@
 package com.reserva_de_salas.domain.controller;
 
-import com.reserva_de_salas.domain.dto.ReservaDto;
 import com.reserva_de_salas.domain.dto.ListarReservasDto;
+import com.reserva_de_salas.domain.dto.ReservaDto;
 import com.reserva_de_salas.domain.exception.ValidacaoException;
 import com.reserva_de_salas.domain.service.ReservaService;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalTime;
-import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -23,18 +24,12 @@ public class ReservaController {
     private ReservaService reservas;
 
     @GetMapping
-    public ResponseEntity<List<ListarReservasDto>> listarReservas() {
-        return new ResponseEntity<>(reservas.listarReservas(), HttpStatus.OK);
-    }
-
-    @GetMapping("/buscar")
-    public ResponseEntity<List<ListarReservasDto>> listarPorNomeDaSala(@RequestParam String nome) {
-        return new ResponseEntity<>(reservas.listarPorNome(nome), HttpStatus.OK);
-    }
-
-    @GetMapping("/filtrar")
-    public ResponseEntity<List<ListarReservasDto>> listarPorNomeEIntervalo(@RequestParam String nome, @RequestParam LocalTime horaInicial, @RequestParam LocalTime horaFinal) {
-        return new ResponseEntity<>(reservas.listarPorNomeEIntervalo(nome, horaInicial, horaFinal), HttpStatus.OK);
+    public ResponseEntity<Page<ListarReservasDto>> listarReservas(@RequestParam(required = false) String nomeSala,
+                                                                  @RequestParam(required = false) String nomeUsuario,
+                                                                  @RequestParam(required = false) LocalTime inicio,
+                                                                  @RequestParam(required = false) LocalTime fim,
+                                                                  Pageable pageable) {
+        return new ResponseEntity<>(reservas.listarReservas(nomeSala, nomeUsuario, inicio, fim ,pageable), HttpStatus.OK);
     }
 
     @PostMapping

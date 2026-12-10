@@ -3,14 +3,13 @@ package com.reserva_de_salas.domain.repository;
 import com.reserva_de_salas.domain.model.Reserva;
 import com.reserva_de_salas.domain.model.StatusReserva;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
 
 import java.time.LocalTime;
-import java.util.List;
 import java.util.UUID;
 
-public interface ReservaRepository extends JpaRepository<Reserva, UUID> {
+public interface ReservaRepository extends JpaRepository<Reserva, UUID>, JpaSpecificationExecutor<Reserva> {
 
     @Query("""
                     SELECT EXISTS(
@@ -69,15 +68,4 @@ public interface ReservaRepository extends JpaRepository<Reserva, UUID> {
                     )
             """)
     boolean existeConflitoDentroDaReserva(LocalTime inicio, LocalTime fim, StatusReserva status, UUID idSala);
-
-    @Query("""
-                    SELECT r FROM Reserva r WHERE r.sala.nome ILIKE %:nome%
-            """)
-    List<Reserva> encontrarPorNomeDaSala(String nome);
-
-    @Query("""
-                    SELECT r FROM Reserva r WHERE r.sala.nome ILIKE %:nome%
-                    AND r.inicio >= :horaInicial AND r.fim <= :horaFinal
-            """)
-    List<Reserva> encontrarPornomeEIntervalo(String nome, LocalTime horaInicial, LocalTime horaFinal);
 }

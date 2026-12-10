@@ -2,17 +2,18 @@ package com.reserva_de_salas.domain.controller;
 
 import com.reserva_de_salas.domain.dto.CriarUsuarioDto;
 import com.reserva_de_salas.domain.dto.ListarUsuarioDto;
+import com.reserva_de_salas.domain.dto.PageResponse;
 import com.reserva_de_salas.domain.dto.UsuarioDto;
 import com.reserva_de_salas.domain.exception.ValidacaoException;
 import com.reserva_de_salas.domain.service.UsuarioService;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -22,18 +23,11 @@ public class UsuarioController {
     @Autowired
     private UsuarioService usuarioService;
 
-    @GetMapping
-    public ResponseEntity<List<ListarUsuarioDto>> listarUsuarios() {
-        return new ResponseEntity<>(usuarioService.listarUsuarios(), HttpStatus.OK);
-    }
 
-    @GetMapping("/buscar")
-    public ResponseEntity<List<ListarUsuarioDto>> listarUsuariosPorNome(@RequestParam String nome) {
-        try {
-            return new ResponseEntity<>(usuarioService.buscarUsuarioPorNome(nome), HttpStatus.OK);
-        } catch (ValidacaoException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(usuarioService.listarUsuarios());
-        }
+    @GetMapping
+    public ResponseEntity<PageResponse<ListarUsuarioDto>> listarUsuarios(@RequestParam(required = false) String nome,Pageable pageable) {
+        PageResponse<ListarUsuarioDto> usuarios = usuarioService.listarUsuarios(nome, pageable);
+        return new ResponseEntity<>(usuarios, HttpStatus.OK);
     }
 
     @PostMapping
