@@ -1,11 +1,13 @@
 package com.reserva_de_salas.domain.service;
 
-import com.reserva_de_salas.domain.dto.*;
+import com.reserva_de_salas.domain.dto.ListarSalaDto;
+import com.reserva_de_salas.domain.dto.SalaDto;
 import com.reserva_de_salas.domain.model.Sala;
 import com.reserva_de_salas.domain.repository.SalaRepository;
-import com.reserva_de_salas.domain.validations.ValidarCapacidadeSala;
 import com.reserva_de_salas.domain.validations.ValidarSala;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -20,18 +22,12 @@ public class SalaService {
     @Autowired
     private List<ValidarSala> validar;
 
-    public List<ListarSalaDto> listarSalas() {
-        List<Sala> salas = repository.findAll();
-        return salas.stream()
-                .map(s -> new ListarSalaDto(s.getId(), s.getNome(), s.getCapacidade(), s.isAtiva()))
-                .toList();
-    }
-
-    public List<ListarSalaDto> buscarSalaPorNome(String nome) {
-        List<Sala> sala = repository.findByNomeContainsIgnoreCase(nome);
-        return sala.stream()
-                .map(s -> new ListarSalaDto(s.getId(), s.getNome(), s.getCapacidade(), s.isAtiva()))
-                .toList();
+    public Page<ListarSalaDto> listarSalas(String nome, Pageable pageable) {
+        boolean semFiltro = nome == null || nome.isEmpty();
+        Page<Sala> salaPage = semFiltro
+                ? repository.findAll(pageable)
+                : repository.findByNomeContainingIgnoreCase(nome, pageable);
+        return salaPage.map(this::converteParaDto);
     }
 
     public void cadastrarSala(SalaDto dto){
@@ -56,5 +52,9 @@ public class SalaService {
     public void deletarSala(UUID id) {
         Sala sala = repository.getReferenceById(id);
         repository.delete(sala);
+    }
+
+    private ListarSalaDto converteParaDto(Sala sala){
+        return new ListarSalaDto(sala.getId(), sala.getNome(), sala.getCapacidade(), sala.isAtiva());
     }
 }

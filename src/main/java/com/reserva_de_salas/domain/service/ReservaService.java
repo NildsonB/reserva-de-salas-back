@@ -1,17 +1,18 @@
 package com.reserva_de_salas.domain.service;
 
 import com.reserva_de_salas.domain.dto.ListarReservasDto;
-import com.reserva_de_salas.domain.dto.ListarUsuarioDto;
 import com.reserva_de_salas.domain.dto.ReservaDto;
 import com.reserva_de_salas.domain.model.Reserva;
 import com.reserva_de_salas.domain.repository.ReservaRepository;
+import com.reserva_de_salas.domain.specs.ReservaSpecs;
 import com.reserva_de_salas.domain.validations.ValidarReserva;
 import com.reserva_de_salas.domain.validations.ValidarReservaAtiva;
 import com.reserva_de_salas.domain.validations.ValidarSobreposicaoAtualizarReserva;
 import com.reserva_de_salas.domain.validations.ValidarSobreposicaoNovaReserva;
-import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatusCode;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalTime;
@@ -37,19 +38,15 @@ public class ReservaService {
     ValidarSobreposicaoAtualizarReserva validarSobreposicaoAtualizarReserva;
 
 
-    public List<ListarReservasDto> listarReservas() {
-        List<Reserva> reservasEncontradas = reservas.findAll();
-        return converteParaListaReservaDto(reservasEncontradas);
-    }
+    public Page<ListarReservasDto> listarReservas(String nomeSala, String nomeUsuario, LocalTime incio, LocalTime fim, Pageable pageable) {
+        Specification<Reserva> spec = Specification.allOf(
+                ReservaSpecs.contemNomeSala(nomeSala),
+                ReservaSpecs.contemNomeUsuario(nomeUsuario),
+                ReservaSpecs.contemHoraInicial(incio),
+                ReservaSpecs.contemHoraFinal(fim)
+        );
 
-    public List<ListarReservasDto> listarPorNome(String nome) {
-        List<Reserva> reservasEncontradas = reservas.encontrarPorNomeDaSala(nome);
-        return converteParaListaReservaDto(reservasEncontradas);
-    }
-
-    public List<ListarReservasDto> listarPorNomeEIntervalo(String nome, LocalTime horaInicial, LocalTime horaFinal) {
-        List<Reserva> reservasEncontradas = reservas.encontrarPornomeEIntervalo(nome, horaInicial, horaFinal);
-        return converteParaListaReservaDto(reservasEncontradas);
+        return reservas.findAll(spec, pageable).map(this::converteParaReservaDto);
     }
 
     public void reservarSala(ReservaDto dto) {
@@ -79,9 +76,7 @@ public class ReservaService {
         reservas.delete(reserva);
     }
 
-    private List<ListarReservasDto> converteParaListaReservaDto(List<Reserva> listaReservas) {
-        return listaReservas.stream()
-                .map(r -> new ListarReservasDto(r.getId(), r.getSala(), r.getUsuario(), r.getInicio(), r.getFim(), r.getStatus()))
-                .toList();
+    private ListarReservasDto converteParaReservaDto(Reserva r) {
+        return new ListarReservasDto(r.getId(), r.getSala(), r.getUsuario(), r.getInicio(), r.getFim(), r.getStatus());
     }
 }
