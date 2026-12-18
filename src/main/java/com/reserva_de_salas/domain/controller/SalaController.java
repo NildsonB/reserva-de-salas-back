@@ -4,7 +4,6 @@ import com.reserva_de_salas.domain.dto.ListarSalaDto;
 import com.reserva_de_salas.domain.dto.SalaDto;
 import com.reserva_de_salas.domain.exception.ValidacaoException;
 import com.reserva_de_salas.domain.service.SalaService;
-import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -28,7 +27,6 @@ public class SalaController {
     }
 
     @PostMapping
-    @Transactional
     public ResponseEntity<String> cadastrarSala(@RequestBody SalaDto dto) {
         try {
             salas.cadastrarSala(dto);
@@ -39,7 +37,6 @@ public class SalaController {
     }
 
     @PutMapping("/atualziar/{id}")
-    @Transactional
     public ResponseEntity<String> atualizarSala(@PathVariable UUID id, @Valid @RequestBody SalaDto dto) {
         try {
             salas.atualizarSala(dto, id);
@@ -50,7 +47,6 @@ public class SalaController {
     }
 
     @PutMapping("/{id}")
-    @Transactional
     public ResponseEntity<String> alterarStatusSala(@PathVariable UUID id) {
         try {
             salas.alterarStatusSala(id);
@@ -61,7 +57,6 @@ public class SalaController {
     }
 
     @DeleteMapping("/{id}")
-    @Transactional
     public ResponseEntity<String> removerSala(@PathVariable UUID id) {
         try {
             salas.deletarSala(id);

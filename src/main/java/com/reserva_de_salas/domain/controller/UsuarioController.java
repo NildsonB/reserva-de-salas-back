@@ -6,7 +6,6 @@ import com.reserva_de_salas.domain.dto.PageResponse;
 import com.reserva_de_salas.domain.dto.UsuarioDto;
 import com.reserva_de_salas.domain.exception.ValidacaoException;
 import com.reserva_de_salas.domain.service.UsuarioService;
-import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
@@ -31,7 +30,6 @@ public class UsuarioController {
     }
 
     @PostMapping
-    @Transactional
     public ResponseEntity<String> criarUsuario(@RequestBody @Valid CriarUsuarioDto dto) {
         try {
             usuarioService.criarUsuario(dto);
@@ -42,7 +40,6 @@ public class UsuarioController {
     }
 
     @PutMapping("/{id}")
-    @Transactional
     public ResponseEntity<String> atualizarUsuario(@PathVariable UUID id, @Valid @RequestBody UsuarioDto dto) {
         try {
             usuarioService.atualizarUsuario(dto, id);
@@ -53,7 +50,6 @@ public class UsuarioController {
     }
 
     @DeleteMapping("/{id}")
-    @Transactional
     public ResponseEntity<String> deletarUsuario(@PathVariable @Valid UUID id) {
         try {
             usuarioService.deletarUsuario(id);

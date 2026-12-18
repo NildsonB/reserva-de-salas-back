@@ -14,12 +14,14 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalTime;
 import java.util.List;
 import java.util.UUID;
 
 @Service
+@Transactional
 public class ReservaService {
 
     @Autowired
@@ -37,7 +39,7 @@ public class ReservaService {
     @Autowired
     ValidarSobreposicaoAtualizarReserva validarSobreposicaoAtualizarReserva;
 
-
+    @Transactional(readOnly = true)
     public Page<ListarReservasDto> listarReservas(String nomeSala, String nomeUsuario, LocalTime incio, LocalTime fim, Pageable pageable) {
         Specification<Reserva> spec = Specification.allOf(
                 ReservaSpecs.contemNomeSala(nomeSala),
@@ -49,12 +51,14 @@ public class ReservaService {
         return reservas.findAll(spec, pageable).map(this::converteParaReservaDto);
     }
 
+
     public void reservarSala(ReservaDto dto) {
         validarReserva.forEach(v -> v.validar(dto));
         validarSobreposicaoNovaReserva.validar(dto);
         Reserva reserva = new Reserva(dto);
         reservas.save(reserva);
     }
+
 
     public void atualizarReserva(UUID id, ReservaDto dto) {
         validarReserva.forEach(validacao -> validacao.validar(dto));
@@ -64,12 +68,14 @@ public class ReservaService {
             reservas.save(reserva);
     }
 
+
     public void cancelarReserva(UUID id) {
         Reserva reserva = reservas.getReferenceById(id);
         validarReservaAtiva.validar(reserva);
         reserva.cancelar();
         reservas.save(reserva);
     }
+
 
     public void fecharReserva(UUID id) {
         Reserva reserva = reservas.getReferenceById(id);

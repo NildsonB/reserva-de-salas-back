@@ -12,6 +12,8 @@ public class Reserva {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
+    @Version
+    private Long versao;
     @ManyToOne(fetch = FetchType.LAZY)
     private Sala sala;
     @ManyToOne(fetch = FetchType.LAZY)
