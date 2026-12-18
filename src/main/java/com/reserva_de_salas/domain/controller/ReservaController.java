@@ -4,7 +4,6 @@ import com.reserva_de_salas.domain.dto.ListarReservasDto;
 import com.reserva_de_salas.domain.dto.ReservaDto;
 import com.reserva_de_salas.domain.exception.ValidacaoException;
 import com.reserva_de_salas.domain.service.ReservaService;
-import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -33,7 +32,6 @@ public class ReservaController {
     }
 
     @PostMapping
-    @Transactional
     public ResponseEntity<String> reservarSala(@Valid @RequestBody ReservaDto dto) {
         try {
             reservas.reservarSala(dto);
@@ -44,7 +42,6 @@ public class ReservaController {
     }
 
     @PutMapping("/{id}")
-    @Transactional
     public ResponseEntity<String> atualizarReserva(@PathVariable UUID id, @Valid @RequestBody ReservaDto dto) {
         try {
             reservas.atualizarReserva(id, dto);
@@ -55,7 +52,6 @@ public class ReservaController {
     }
 
     @PutMapping("/cancelar/{id}")
-    @Transactional
     public ResponseEntity<String> cancelarReserva(@Valid @PathVariable UUID id) {
         try {
             reservas.cancelarReserva(id);
@@ -66,7 +62,6 @@ public class ReservaController {
     }
 
     @DeleteMapping("/{id}")
-    @Transactional
     public ResponseEntity<String> fecharReserva(@PathVariable UUID id) {
         try {
             reservas.fecharReserva(id);

@@ -11,10 +11,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
 @Service
+@Transactional
 public class UsuarioService {
 
     @Autowired
@@ -23,6 +25,7 @@ public class UsuarioService {
     @Autowired
     private ValidarEmailExistente validarEmail;
 
+    @Transactional(readOnly = true)
     public PageResponse<ListarUsuarioDto> listarUsuarios(String nome, Pageable pageable) {
         boolean semFiltro = nome == null || nome.isEmpty();
         Page<Usuario> paginado = semFiltro
